@@ -23,6 +23,8 @@ voitures vectorielles et effets de parallaxe. Identité visuelle de la chaîne
   Difficile (2 vies, voitures rapides).
 - Victoire : la voiture file vers l'horizon en tonneaux ! Défaite : elle plonge
   dans le décor...
+- À l'entrée en course : **zoom sur la voiture**, puis dézoom pour la replacer
+  sur sa voie et démarrer la partie.
 
 ## Theme route nocturne
 
@@ -30,9 +32,10 @@ voitures vectorielles et effets de parallaxe. Identité visuelle de la chaîne
   marquages qui defilent, trottoirs, lampadaires avec cônes de lumiere.
 - **Immeubles sur les cotes** avec fenetres allumees, enseignes neons et antennes,
   sur deux couches de **parallaxe**.
-- Voitures vectorielles avec **ombres, reflets et volume**, halo neonn sous la
-  voiture du joueur, phares, feux arrieres, **animation de derapage** (inclinaison,
-  fumee de pneu, trainees de lumiere) lors des changements de voie.
+- Voitures **SVG** (assets/cars/, quatre variantes de couleurs) avec **ombres,
+  reflets et volume**, halo neonn sous la voiture du joueur, phares, feux
+  arrieres, **animation de derapage** (inclinaison, fumee de pneu, trainees de
+  lumiere) lors des changements de voie.
 - **Oiseaux et drones** qui traversent au premier plan pour l'effet de parallaxe
   de profondeur.
 - Polices **Orbitron** (titres, calculs) et **Chakra Petch** (interface), licence OFL.
@@ -66,7 +69,7 @@ scripts/game.gd          Boucle de jeu, phases, vies, score, entrees tactiles
 scripts/table_cinq_quiz.gd  Generation des questions (bonne reponse + 3 faux resultats)
 scripts/road_background.gd  Route infinie de nuit (parallaxe, neons, lampadaires)
 scripts/car.gd           Voiture du joueur (derapage, halo, trainees)
-scripts/car_shape.gd     Forme de voiture vectorielle partagee (ombres, reflets)
+scripts/car_shape.gd     Affichage des voitures SVG partage (ombre, phares, feux)
 scripts/answer_car.gd    Voiture-reponse avec numero sur le toit
 scripts/parallax_fx.gd   Oiseaux et drones au premier plan
 scripts/fancy_button.gd  Boutons avec epaisseur (reflet, liseré, ombre, son)
@@ -74,6 +77,7 @@ scripts/hearts_hud.gd    Affichage des vies (coeurs)
 scripts/score_manager.gd Sauvegarde du classement des scores (user://scores.json)
 scripts/theme_mm.gd      Couleurs, polices, difficultés, constantes
 assets/logo.png          Logo rond de la chaîne Maths Monde
+assets/cars/*.svg        Voitures SVG (rose, violet, bleu, cyan)
 assets/fonts/*.ttf       Orbitron + Chakra Petch (licence OFL)
 assets/sounds/           Musique « Electro de cinq » + effets sonores
 ```
