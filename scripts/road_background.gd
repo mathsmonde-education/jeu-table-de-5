@@ -69,32 +69,28 @@ func _draw_road_speckles() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = (g + 100000) * 73 + 5
 		var y0 := i * SPECK_PERIOD + offset - SPECK_PERIOD
-		for d in range(7):
+		for d in range(9):
 			var x := rng.randf_range(ThemeMM.ROAD_X + 8.0, ThemeMM.ROAD_X + ThemeMM.ROAD_W - 8.0)
 			var y := y0 + rng.randf_range(0.0, SPECK_PERIOD)
-			var col := Color(0, 0, 0, 0.18) if rng.randf() < 0.7 else Color(1, 1, 1, 0.06)
-			var s := rng.randf_range(1.0, 2.0)
+			var col := Color(0, 0, 0, 0.26) if rng.randf() < 0.7 else Color(1, 1, 1, 0.10)
+			var s := rng.randf_range(2.5, 4.5)
 			draw_rect(Rect2(x, y, s, s), col)
 
 
 func _draw_crossing() -> void:
-	# Passage pieton occasionnel : bandes horizontales discrete et un peu
-	# irregulieres qui traversent les 4 voies en descendant avec la route.
+	# Passage pieton occasionnel : bandes VERTICALES de tailles régulières,
+	# discret, qui traversent les 4 voies en descendant avec la route.
 	var offset := fmod(_scroll, CROSS_PERIOD)
-	var base := int(_scroll / CROSS_PERIOD)
 	var y0 := offset - 220.0
 	if y0 > ThemeMM.VIEW_H or y0 + 150.0 < 0.0:
 		return
-	var rng := RandomNumberGenerator.new()
-	rng.seed = (base + 100000) * 29 + 11
-	for i in range(6):
-		var sy := y0 + i * 22.0
-		var x := ThemeMM.ROAD_X + 12.0 + rng.randf_range(-7.0, 7.0)
-		var w := ThemeMM.ROAD_W - 24.0 + rng.randf_range(-10.0, 6.0)
-		draw_rect(Rect2(x, sy, w, 13.0), Color(0.82, 0.82, 0.76, 0.20))
-		for d in range(2):
-			draw_rect(Rect2(x + rng.randf_range(0.0, w), sy + rng.randf_range(0.0, 13.0), 2.0, 2.0),
-					Color(0.1, 0.1, 0.14, 0.35))
+	var stripe_w := 16.0
+	var gap := 12.0
+	var band_h := 100.0
+	var x := ThemeMM.ROAD_X + 14.0
+	while x + stripe_w <= ThemeMM.ROAD_X + ThemeMM.ROAD_W - 14.0:
+		draw_rect(Rect2(x, y0, stripe_w, band_h), Color(0.82, 0.82, 0.76, 0.22))
+		x += stripe_w + gap
 
 
 func _draw_sidewalks() -> void:
@@ -123,8 +119,9 @@ func _draw_far_buildings() -> void:
 			rng.seed = (g + 100000) * 31 + side * 997
 			var h := FAR_PERIOD - 30.0 + rng.randf() * 40.0
 			var y := i * FAR_PERIOD + offset - FAR_PERIOD
-			var w := ThemeMM.SIDE_W * (0.75 + rng.randf() * 0.25)
-			var x: float = (ThemeMM.SIDE_W - w) if side == 0 else ThemeMM.ROAD_X + ThemeMM.ROAD_W
+			var w := rng.randf_range(28.0, 46.0)
+			# Les immeubles restent en retrait : le trottoir reste visible pres du bord de route
+			var x: float = (ThemeMM.ROAD_X - 30.0 - w) if side == 0 else ThemeMM.ROAD_X + ThemeMM.ROAD_W + 30.0
 			draw_rect(Rect2(x + 4, y + 5, w, h), Color(0, 0, 0, 0.25))
 			draw_rect(Rect2(x, y, w, h), ThemeMM.BATIMENT)
 			# Antenne avec feu rouge clignotant
@@ -146,8 +143,9 @@ func _draw_near_buildings() -> void:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = (g + 100000) * 17 + side * 131
 			var y := i * BLOCK_PERIOD + offset - BLOCK_PERIOD
-			# Chaque immeuble est different : largeur, hauteur et grille de fenetres variees
-			var w := rng.randf_range(ThemeMM.SIDE_W * 0.62, ThemeMM.SIDE_W - 6.0)
+			# Chaque immeuble est different : largeur, hauteur et grille de fenetres variees.
+			# Largeur limitee pour ne pas depasser sur le trottoir pres du bord de route.
+			var w := rng.randf_range(30.0, 48.0)
 			var x: float = 6.0 if side == 0 else ThemeMM.VIEW_W - 6.0 - w
 			var h := rng.randf_range(BLOCK_PERIOD * 0.62, BLOCK_PERIOD - 10.0)
 			draw_rect(Rect2(x + 5, y + 6, w, h), Color(0, 0, 0, 0.3))
@@ -163,11 +161,14 @@ func _draw_near_buildings() -> void:
 			for cx in range(cols):
 				for cy in range(rows):
 					var lit := rng.randf() < 0.45
-					var win_w := ww * 0.62
+					var win_w := ww * 0.45
 					var win_h := wh * 0.62
 					var wx := x + pad_x + cx * ww + (ww - win_w) * 0.5
 					var wy := y + pad_y + cy * wh + (wh - win_h) * 0.5
 					if lit:
+						# Halo large supplementaire autour de la fenetre allumee
+						draw_rect(Rect2(wx - 4, wy - 4, win_w + 8, win_h + 8),
+								Color(1.0, 0.82, 0.4, 0.10))
 						draw_rect(Rect2(wx, wy, win_w, win_h), ThemeMM.FENETRE)
 						draw_rect(Rect2(wx, wy, win_w, 3), Color(1, 1, 1, 0.35))
 					else:
@@ -196,18 +197,21 @@ func _draw_lamps() -> void:
 	while y < ThemeMM.VIEW_H + LAMP_PERIOD:
 		for side in [0, 1]:
 			var x: float = ThemeMM.ROAD_X - 22.0 if side == 0 else ThemeMM.ROAD_X + ThemeMM.ROAD_W + 22.0
-			# Cone de lumiere sur la route, extremite arrondie
+			# Cone de lumiere sur la route, depuis le rond en haut du poteau,
+			# extremite arrondie
 			var s := 1.0 if side == 0 else -1.0
-			var cone := PackedVector2Array([Vector2(x, y)])
-			var cap_center := Vector2(x + s * 87.0, y + 150.0)
+			var apex := Vector2(x, y - 36.0)
+			var cone := PackedVector2Array([apex])
+			var cap_center := Vector2(x + s * 87.0, y - 36.0 + 150.0)
 			var start_angle := PI if s > 0.0 else 0.0
 			var end_angle := 0.0 if s > 0.0 else PI
 			for i in range(13):
 				var a := lerpf(start_angle, end_angle, float(i) / 12.0)
 				cone.append(cap_center + Vector2(cos(a), sin(a)) * 41.0)
 			draw_colored_polygon(cone, Color(1.0, 0.9, 0.6, 0.07))
-			# Mât et lanterne
+			# Mât et lanterne avec halos
 			draw_line(Vector2(x, y), Vector2(x, y - 34), Color("#3a3a48"), 5.0)
-			draw_circle(Vector2(x, y - 36), 7.0, Color("#ffe9a8"))
+			draw_circle(Vector2(x, y - 36), 26.0, Color(1.0, 0.9, 0.6, 0.08))
 			draw_circle(Vector2(x, y - 36), 14.0, Color(1.0, 0.9, 0.6, 0.15))
+			draw_circle(Vector2(x, y - 36), 7.0, Color("#ffe9a8"))
 		y += LAMP_PERIOD

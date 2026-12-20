@@ -47,10 +47,13 @@ static func lights(ci: CanvasItem, on := true) -> void:
 		for i in range(13):
 			var a := lerpf(start_angle, end_angle, float(i) / 12.0)
 			cone.append(cap_center + Vector2(cos(a), sin(a)) * 20.0)
+		# Halo large supplementaire autour du phare
+		ci.draw_circle(lamp, 18.0, Color(1.0, 0.95, 0.7, 0.08))
 		ci.draw_colored_polygon(cone, Color(1.0, 0.95, 0.7, 0.10))
-		ci.draw_circle(lamp, 6.0, Color("#fff3c4"))
-		ci.draw_circle(lamp, 3.0, Color(1, 1, 1, 0.9))
-		# Feux arrieres
+		ci.draw_circle(lamp, 6.0, Color(1.0, 0.95, 0.77, 0.75))
+		ci.draw_circle(lamp, 3.0, Color(1, 1, 1, 0.8))
+		# Feux arrieres avec halo large supplementaire
 		var tail := Vector2(sx * 28.0, 82.0)
+		ci.draw_circle(tail + Vector2(0, 4), 16.0, Color(1, 0.2, 0.3, 0.10))
 		ci.draw_circle(tail + Vector2(0, 4), 9.0, Color(1, 0.2, 0.3, 0.22))
 		ci.draw_circle(tail, 5.0, Color("#ff4d6d"))

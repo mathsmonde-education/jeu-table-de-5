@@ -78,18 +78,19 @@ func _ready() -> void:
 
 
 func _play_intro() -> void:
-	# Camera : zoom proportionnel sur la voiture (route comprise), puis
-	# dezoom pour reveler toute la route et demarrer la partie.
-	var car_pos := Vector2(ThemeMM.lane_center_x(player.lane), ThemeMM.CAR_Y)
-	var focus := Vector2(ThemeMM.VIEW_W * 0.5, ThemeMM.VIEW_H * 0.44)
-	var zoom := 2.6
-	world.scale = Vector2(zoom, zoom)
-	world.position = focus - car_pos * zoom
+	# Zoom sur la voiture seule au centre de l'ecran, puis dezoom pour la
+	# replacer sur sa voie et demarrer la partie.
+	player.scale = Vector2(2.6, 2.6)
+	player.position = Vector2(ThemeMM.VIEW_W * 0.5, ThemeMM.VIEW_H * 0.42)
+	player.rotation = -0.08
 	var tw := create_tween()
 	tw.tween_interval(1.1)
-	tw.tween_property(world, "scale", Vector2.ONE, 1.3) \
+	tw.tween_property(player, "scale", Vector2.ONE, 1.3) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	tw.parallel().tween_property(world, "position", Vector2.ZERO, 1.3) \
+	tw.parallel().tween_property(player, "position",
+			Vector2(ThemeMM.lane_center_x(player.lane), ThemeMM.CAR_Y), 1.3) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.parallel().tween_property(player, "rotation", 0.0, 1.3) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 
