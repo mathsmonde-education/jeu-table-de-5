@@ -126,6 +126,42 @@ func _show_menu() -> void:
 		b.pulse_glow()
 		menu.add_child(b)
 
+	_add_top_scores(menu)
+
+
+func _add_top_scores(menu: Control) -> void:
+	var scores := ScoreManager.best_scores()
+	var board := Label.new()
+	board.text = "CLASSEMENT DES PILOTES"
+	board.position = Vector2(0, 1092)
+	board.size = Vector2(ThemeMM.VIEW_W, 36)
+	board.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	board.add_theme_font_override("font", ThemeMM.FONT_TITRE)
+	board.add_theme_font_size_override("font_size", 24)
+	board.add_theme_color_override("font_color", ThemeMM.CYAN)
+	board.add_theme_color_override("font_outline_color", ThemeMM.FOND)
+	board.add_theme_constant_override("outline_size", 8)
+	menu.add_child(board)
+
+	var lines := ""
+	if scores.is_empty():
+		lines = "Aucun score pour l'instant...\nLance une course et inscris ton nom !"
+	else:
+		for i in range(mini(5, scores.size())):
+			var s: Dictionary = scores[i]
+			lines += "%d. %s - %d pts (%s)\n" % [i + 1, s.get("pseudo", "?"), s.get("score", 0), s.get("diff", "?")]
+	var list := Label.new()
+	list.text = lines.strip_edges()
+	list.position = Vector2(0, 1132)
+	list.size = Vector2(ThemeMM.VIEW_W, 132)
+	list.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	list.add_theme_font_override("font", ThemeMM.FONT_UI_BOLD)
+	list.add_theme_font_size_override("font_size", 21)
+	list.add_theme_color_override("font_color", ThemeMM.BLANC)
+	list.add_theme_color_override("font_outline_color", ThemeMM.FOND)
+	list.add_theme_constant_override("outline_size", 6)
+	menu.add_child(list)
+
 
 func _make_logo_layer(offset: Vector2, tint: Color) -> TextureRect:
 	var layer := TextureRect.new()
