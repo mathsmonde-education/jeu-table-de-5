@@ -8,6 +8,7 @@ var label_text := ""
 var is_correct := false
 var speed := 300.0
 var resolved := false
+var passed := false
 
 var _font: Font = ThemeMM.FONT_UI_BOLD
 var _t := 0.0

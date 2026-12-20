@@ -38,13 +38,14 @@ const ROAD_X := SIDE_W
 const ROAD_W := VIEW_W - 2.0 * SIDE_W
 const LANE_W := ROAD_W / 4.0
 
-const CAR_Y := 1010.0
+const CAR_Y := 1140.0
 const SPAWN_Y := -160.0
+const STAGGER_MAX := 420.0
 
 const DIFFICULTES := {
 	"facile": {
 		"libelle": "Facile",
-		"fall": 3.4,
+		"fall": 3.6,
 		"prepare": 1.8,
 		"gap": 1.6,
 		"scroll": 190.0,
@@ -53,7 +54,7 @@ const DIFFICULTES := {
 	},
 	"normal": {
 		"libelle": "Normal",
-		"fall": 2.6,
+		"fall": 2.8,
 		"prepare": 1.4,
 		"gap": 1.2,
 		"scroll": 260.0,
@@ -62,7 +63,7 @@ const DIFFICULTES := {
 	},
 	"difficile": {
 		"libelle": "Difficile",
-		"fall": 1.9,
+		"fall": 2.1,
 		"prepare": 1.0,
 		"gap": 0.9,
 		"scroll": 340.0,

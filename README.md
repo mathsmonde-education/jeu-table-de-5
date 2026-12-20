@@ -9,11 +9,15 @@ voitures vectorielles et effets de parallaxe. Identité visuelle de la chaîne
 
 - 4 voies de circulation sur une route infinie de nuit, vue du dessus.
 - Pour chaque multiplication `5 x n` : **4 voitures-reponses** descendent la route,
-  une par voie, avec un numero sur le toit. Une seule porte la **bonne reponse**.
+  une par voie, avec un numero sur le toit et des **hauteurs decalees aleatoirement**.
+  Une seule porte la **bonne reponse**.
 - **Touche une voie** pour y placer ta voiture : il faut **eviter les mauvais
-  resultats** et **rentrer dans le bon** !
+  resultats** et **rentrer dans le bon** ! La question est resolue quand une
+  voiture arrive a hauteur de ta voiture.
 - **Bonne voie** : +100 points, combo, la voiture ramasse le resultat.
 - **Mauvaise voie** : crash, secouette d'ecran et un coeur en moins.
+- **Sauvegarde des scores** : inscris ton pseudo en fin de course, le classement
+  des 10 meilleurs pilotes s'affiche dans le menu (persistant, y compris sur le web).
 - Le calcul en cours s'affiche en grand en haut de l'ecran : `5 x n = ?` puis la réponse.
 - **3 courses (difficultés)** : Facile (5 vies, voitures lentes), Normal (3 vies),
   Difficile (2 vies, voitures rapides).
@@ -67,6 +71,7 @@ scripts/answer_car.gd    Voiture-reponse avec numero sur le toit
 scripts/parallax_fx.gd   Oiseaux et drones au premier plan
 scripts/fancy_button.gd  Boutons avec epaisseur (reflet, liseré, ombre, son)
 scripts/hearts_hud.gd    Affichage des vies (coeurs)
+scripts/score_manager.gd Sauvegarde du classement des scores (user://scores.json)
 scripts/theme_mm.gd      Couleurs, polices, difficultés, constantes
 assets/logo.png          Logo rond de la chaîne Maths Monde
 assets/fonts/*.ttf       Orbitron + Chakra Petch (licence OFL)

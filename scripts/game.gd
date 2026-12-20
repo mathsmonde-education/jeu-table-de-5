@@ -19,6 +19,7 @@ var active_cars: Array = []
 
 var phase := Phase.INTRO
 var phase_t := 0.0
+var drive_timeout := 10.0
 var playing := true
 
 var score := 0
@@ -187,8 +188,7 @@ func _process(delta: float) -> void:
 			if phase_t >= config["prepare"]:
 				_launch_cars()
 		Phase.DRIVE:
-			if phase_t >= config["fall"]:
-				_resolve()
+			_update_drive()
 		Phase.GAP:
 			if phase_t >= config["gap"]:
 				if q_index + 1 >= quiz.size():
@@ -211,26 +211,56 @@ func _start_next_question() -> void:
 func _launch_cars() -> void:
 	var fall: float = config["fall"]
 	var speed := (ThemeMM.CAR_Y - ThemeMM.SPAWN_Y) / fall
+	# Les voitures sont decalees en hauteur de facon aleatoire :
+	# elles n'arrivent plus toutes au meme moment.
 	active_cars.clear()
 	for lane in range(4):
 		var info: Dictionary = current_q["lanes"][lane]
 		var car := AnswerCar.new()
 		car.setup(lane, info["label"], info["correct"], speed)
+		car.position.y -= randf() * ThemeMM.STAGGER_MAX
 		add_child(car)
 		active_cars.append(car)
+	drive_timeout = fall * (ThemeMM.CAR_Y - ThemeMM.SPAWN_Y + ThemeMM.STAGGER_MAX) \
+			/ (ThemeMM.CAR_Y - ThemeMM.SPAWN_Y) + 2.0
 	phase = Phase.DRIVE
 	phase_t = 0.0
 
 
-func _resolve() -> void:
-	var correct_lane := -1
-	for lane in range(4):
-		if current_q["lanes"][lane]["correct"]:
-			correct_lane = lane
+func _update_drive() -> void:
+	for car in active_cars.duplicate():
+		if not is_instance_valid(car):
+			active_cars.erase(car)
+			continue
+		if car.position.y > ThemeMM.VIEW_H + 240.0:
+			car.queue_free()
+			active_cars.erase(car)
+			continue
+		if not car.passed and car.position.y >= ThemeMM.CAR_Y:
+			car.passed = true
+			if car.is_correct:
+				# La bonne reponse arrive : on est dans la bonne voie ou on rate.
+				if player.lane == car.lane:
+					_resolve_with(car)
+				else:
+					_resolve_with(null, "Rate !")
+				return
+			if player.lane == car.lane:
+				# Une mauvaise reponse arrive dans la voie du joueur : crash.
+				_resolve_with(car)
+				return
+	if phase == Phase.DRIVE and phase_t >= drive_timeout:
+		_resolve_with(null)
+
+
+func _resolve_with(hit_car: AnswerCar, judge_text := "") -> void:
+	if phase != Phase.DRIVE:
+		return
 	var n: int = current_q["n"]
 	var good: int = current_q["correct"]
+	var success: bool = hit_car != null and hit_car.is_correct and player.lane == hit_car.lane
 
-	if player.lane == correct_lane:
+	if success:
 		score += 100
 		combo += 1
 		best_combo = maxi(best_combo, combo)
@@ -243,12 +273,6 @@ func _resolve() -> void:
 		_spawn_judge(player.lane, "Bonne voie !", ThemeMM.VERT)
 		sfx_perfect.play()
 		player.cheer()
-		for lane in range(4):
-			var car: AnswerCar = active_cars[lane]
-			if lane == correct_lane:
-				car.collect()
-			else:
-				car.fade_away()
 	else:
 		miss_count += 1
 		combo = 0
@@ -258,21 +282,25 @@ func _resolve() -> void:
 		banner_label.text = "5 x %d = %d" % [n, good]
 		banner_label.add_theme_color_override("font_color", ThemeMM.ORANGE)
 		_pop_banner()
-		_spawn_judge(player.lane, "Mauvaise voie !", ThemeMM.ROUGE_VIE)
+		if judge_text == "":
+			judge_text = "Mauvaise voie !" if hit_car != null else "Trop tard !"
+		_spawn_judge(player.lane, judge_text, ThemeMM.ROUGE_VIE)
 		sfx_crash.play()
 		player.crash()
 		_shake()
 		flash_rect.color.a = 0.28
 		var tw := create_tween()
 		tw.tween_property(flash_rect, "color:a", 0.0, 0.35)
-		for lane in range(4):
-			var car: AnswerCar = active_cars[lane]
-			if lane == player.lane:
-				car.explode()
-			elif lane == correct_lane:
-				car.collect()
-			else:
-				car.fade_away()
+
+	for car in active_cars.duplicate():
+		if not is_instance_valid(car):
+			continue
+		if car == hit_car and not success:
+			car.explode()
+		elif car.is_correct:
+			car.collect()
+		else:
+			car.fade_away()
 	active_cars.clear()
 	phase = Phase.GAP
 	phase_t = 0.0
@@ -396,7 +424,7 @@ func _show_overlay(win: bool) -> void:
 	stats.text = "Score : %d\nCombo max : %d\nBonnes reponses : %d   Erreurs : %d" % [
 		score, best_combo, good_count, miss_count,
 	]
-	stats.position = Vector2(0, 500)
+	stats.position = Vector2(0, 470)
 	stats.size = Vector2(ThemeMM.VIEW_W, 150)
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stats.add_theme_font_override("font", ThemeMM.FONT_UI_BOLD)
@@ -408,7 +436,7 @@ func _show_overlay(win: bool) -> void:
 
 	var recap := Label.new()
 	recap.text = "Table de 5 :\n5, 10, 15, 20, 25, 30, 35, 40, 45, 50" if win else ""
-	recap.position = Vector2(0, 660)
+	recap.position = Vector2(0, 610)
 	recap.size = Vector2(ThemeMM.VIEW_W, 100)
 	recap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	recap.add_theme_font_override("font", ThemeMM.FONT_UI_BOLD)
@@ -417,6 +445,9 @@ func _show_overlay(win: bool) -> void:
 	recap.add_theme_color_override("font_outline_color", ThemeMM.FOND)
 	recap.add_theme_constant_override("outline_size", 6)
 	overlay.add_child(recap)
+
+	if score > 0:
+		_add_score_entry(overlay)
 
 	var replay := FancyButton.create("Rejouer", ThemeMM.ROSE,
 			Vector2(110, 940), Vector2(500, 92))
@@ -433,3 +464,47 @@ func _show_overlay(win: bool) -> void:
 		queue_free()
 	)
 	overlay.add_child(menu)
+
+
+func _add_score_entry(overlay: Control) -> void:
+	var saved := {"done": false}
+	var row_label := Label.new()
+	row_label.text = "Ton nom pour le classement :"
+	row_label.position = Vector2(0, 700)
+	row_label.size = Vector2(ThemeMM.VIEW_W, 40)
+	row_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row_label.add_theme_font_override("font", ThemeMM.FONT_UI_BOLD)
+	row_label.add_theme_font_size_override("font_size", 26)
+	row_label.add_theme_color_override("font_color", ThemeMM.BLANC)
+	row_label.add_theme_color_override("font_outline_color", ThemeMM.FOND)
+	row_label.add_theme_constant_override("outline_size", 6)
+	overlay.add_child(row_label)
+
+	var name_edit := LineEdit.new()
+	name_edit.text = ScoreManager.last_pseudo()
+	name_edit.placeholder_text = "Pseudo"
+	name_edit.max_length = 12
+	name_edit.position = Vector2(110, 744)
+	name_edit.size = Vector2(330, 80)
+	name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_edit.add_theme_font_override("font", ThemeMM.FONT_UI_BOLD)
+	name_edit.add_theme_font_size_override("font_size", 34)
+	name_edit.add_theme_color_override("font_color", ThemeMM.BLANC)
+	name_edit.add_theme_color_override("font_placeholder_color", Color(1, 1, 1, 0.35))
+	overlay.add_child(name_edit)
+
+	var ok := FancyButton.create("OK", ThemeMM.CYAN,
+			Vector2(460, 744), Vector2(150, 80))
+
+	var confirm := func() -> void:
+		if saved["done"]:
+			return
+		saved["done"] = true
+		ScoreManager.save_score(name_edit.text, score, difficulty)
+		ok.text = "Enregistre !"
+		ok.disabled = true
+		ok.modulate = Color(0.6, 0.6, 0.6)
+		name_edit.editable = false
+		name_edit.release_focus()
+	ok.connect("pressed", confirm)
+	overlay.add_child(ok)

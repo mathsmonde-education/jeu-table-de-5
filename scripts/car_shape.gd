@@ -34,6 +34,14 @@ static var SHADE := PackedVector2Array([
 	Vector2(33, 72), Vector2(0, 72),
 ])
 
+static var WINDSHIELD_GLOSS := PackedVector2Array([
+	Vector2(-24, -16), Vector2(-12, -16), Vector2(6, 2), Vector2(-6, 2),
+])
+
+static var REAR_GLOSS := PackedVector2Array([
+	Vector2(-16, 48), Vector2(-8, 48), Vector2(0, 56), Vector2(-8, 56),
+])
+
 
 static func silhouette(ci: CanvasItem, color: Color, offset := Vector2.ZERO) -> void:
 	var points := PackedVector2Array()
@@ -61,6 +69,10 @@ static func body(ci: CanvasItem, color: Color) -> void:
 	ci.draw_colored_polygon(HOOD, color.lightened(0.12))
 	ci.draw_colored_polygon(WINDSHIELD, Color("#12182b"))
 	ci.draw_colored_polygon(REAR_WINDOW, Color("#12182b"))
+	# Reflets sur les vitres
+	ci.draw_colored_polygon(WINDSHIELD_GLOSS, Color(1, 1, 1, 0.20))
+	ci.draw_colored_polygon(REAR_GLOSS, Color(1, 1, 1, 0.16))
+	ci.draw_circle(Vector2(-19, -13), 3.0, Color(1, 1, 1, 0.30))
 	ci.draw_colored_polygon(ROOF, color.darkened(0.08))
 	# Reflet sur le toit
 	ci.draw_colored_polygon(GLOSS, Color(1, 1, 1, 0.22))
@@ -75,13 +87,18 @@ static func body(ci: CanvasItem, color: Color) -> void:
 static func lights(ci: CanvasItem, on := true) -> void:
 	if not on:
 		return
-	# Phares + cônes de lumiere
+	# Phares + cônes de lumiere a extremite arrondie
 	for sx in [-1.0, 1.0]:
 		var lamp := Vector2(sx * 22.0, -72.0)
 		var cone := PackedVector2Array([
 			lamp - Vector2(sx * 7.0, 0), lamp + Vector2(sx * 7.0, 0),
-			Vector2(sx * 52.0, -188.0), Vector2(sx * 14.0, -188.0),
 		])
+		var cap_center := Vector2(sx * 33.0, -188.0)
+		var start_angle := 0.0 if sx > 0.0 else PI
+		var end_angle := -PI if sx > 0.0 else TAU
+		for i in range(13):
+			var a := lerpf(start_angle, end_angle, float(i) / 12.0)
+			cone.append(cap_center + Vector2(cos(a), sin(a)) * 19.0)
 		ci.draw_colored_polygon(cone, Color(1.0, 0.95, 0.7, 0.10))
 		ci.draw_circle(lamp, 6.0, Color("#fff3c4"))
 		ci.draw_circle(lamp, 3.0, Color(1, 1, 1, 0.9))
