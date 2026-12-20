@@ -23,8 +23,12 @@ voitures vectorielles et effets de parallaxe. Identité visuelle de la chaîne
   Difficile (2 vies, voitures rapides).
 - Victoire : la voiture file vers l'horizon en tonneaux ! Défaite : elle plonge
   dans le décor...
-- À l'entrée en course : **zoom sur la voiture**, puis dézoom pour la replacer
-  sur sa voie et démarrer la partie.
+- À l'entrée en course : **zoom caméra** sur la voiture (route comprise),
+  puis dézoom pour révéler toute la route et démarrer la partie.
+- Bonne réponse : **anneau d'énergie et étincelles** à l'impact.
+- Décor vivant et imparfait : taches sur l'asphalte et les marquages, passages
+  piétons occasionnels, immeubles tachés avec ombre portée, lampadaires
+  synchronisés avec la route.
 
 ## Theme route nocturne
 
@@ -72,6 +76,7 @@ scripts/car.gd           Voiture du joueur (derapage, halo, trainees)
 scripts/car_shape.gd     Affichage des voitures SVG partage (ombre, phares, feux)
 scripts/answer_car.gd    Voiture-reponse avec numero sur le toit
 scripts/parallax_fx.gd   Oiseaux et drones au premier plan
+scripts/hit_fx.gd        Anneau d'energie et etincelles sur bonne reponse
 scripts/fancy_button.gd  Boutons avec epaisseur (reflet, liseré, ombre, son)
 scripts/hearts_hud.gd    Affichage des vies (coeurs)
 scripts/score_manager.gd Sauvegarde du classement des scores (user://scores.json)

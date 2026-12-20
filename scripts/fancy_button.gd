@@ -7,7 +7,7 @@ var font_size := 40
 var glow := false
 
 var _sfx: AudioStreamPlayer
-var _gloss: TextureRect
+var _gloss: Panel
 var _t := 0.0
 
 
@@ -39,17 +39,14 @@ func _ready() -> void:
 	pressed.content_margin_top += 4
 	add_theme_stylebox_override("pressed", pressed)
 
-	_gloss = TextureRect.new()
-	var grad := Gradient.new()
-	grad.set_color(0, Color(1, 1, 1, 0.34))
-	grad.set_color(1, Color(1, 1, 1, 0.0))
-	var gtex := GradientTexture2D.new()
-	gtex.gradient = grad
-	gtex.fill_from = Vector2(0, 0)
-	gtex.fill_to = Vector2(1, 1)
-	_gloss.texture = gtex
-	_gloss.position = Vector2(8, 6)
-	_gloss.size = Vector2(size.x - 16, size.y * 0.44)
+	# Reflet arrondi, inscrit dans les coins arrondis du bouton
+	_gloss = Panel.new()
+	var gloss_style := StyleBoxFlat.new()
+	gloss_style.bg_color = Color(1, 1, 1, 0.14)
+	gloss_style.set_corner_radius_all(12)
+	_gloss.add_theme_stylebox_override("panel", gloss_style)
+	_gloss.position = Vector2(22, 10)
+	_gloss.size = Vector2(size.x - 44, size.y * 0.30)
 	_gloss.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_gloss)
 

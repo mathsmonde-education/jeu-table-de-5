@@ -5,6 +5,7 @@ class_name TableCinqQuiz
 
 static func build() -> Array:
 	var quiz: Array = []
+	var last_correct_lane := -1
 	for n in range(1, 11):
 		var correct := 5 * n
 		var wrongs := _wrong_answers(n, correct)
@@ -13,6 +14,14 @@ static func build() -> Array:
 			labels.append(str(w))
 		labels.shuffle()
 		var correct_lane := labels.find(str(correct))
+		# La bonne reponse ne doit jamais etre sur la meme voie que la precedente.
+		if correct_lane == last_correct_lane:
+			var other := (correct_lane + 1 + randi() % 3) % 4
+			var tmp = labels[correct_lane]
+			labels[correct_lane] = labels[other]
+			labels[other] = tmp
+			correct_lane = other
+		last_correct_lane = correct_lane
 		var lanes: Array = []
 		for lane in range(4):
 			lanes.append({

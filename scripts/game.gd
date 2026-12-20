@@ -31,6 +31,7 @@ var good_count := 0
 var miss_count := 0
 var lives := 3
 
+var world: Node2D
 var player: Car
 var bg: RoadBackground
 var fx: ParallaxFX
@@ -54,17 +55,22 @@ func _ready() -> void:
 	randomize()
 	quiz = TableCinqQuiz.build()
 
+	# Conteneur monde : route, voitures et decor bougent ensemble
+	# lors du zoom de l'intro (effet camera), le HUD restant fixe.
+	world = Node2D.new()
+	add_child(world)
+
 	bg = RoadBackground.new()
 	bg.speed = config["scroll"]
-	add_child(bg)
+	world.add_child(bg)
 
 	player = Car.new()
 	player.lane = 1
 	player.target_lane = 1
-	add_child(player)
+	world.add_child(player)
 
 	fx = ParallaxFX.new()
-	add_child(fx)
+	world.add_child(fx)
 
 	_build_hud()
 	_build_audio()
@@ -72,19 +78,18 @@ func _ready() -> void:
 
 
 func _play_intro() -> void:
-	# Zoom sur la voiture au centre de l'ecran, puis dezoom pour la replacer
-	# sur sa voie et demarrer la partie.
-	player.scale = Vector2(2.6, 2.6)
-	player.position = Vector2(ThemeMM.VIEW_W * 0.5, ThemeMM.VIEW_H * 0.42)
-	player.rotation = -0.08
+	# Camera : zoom proportionnel sur la voiture (route comprise), puis
+	# dezoom pour reveler toute la route et demarrer la partie.
+	var car_pos := Vector2(ThemeMM.lane_center_x(player.lane), ThemeMM.CAR_Y)
+	var focus := Vector2(ThemeMM.VIEW_W * 0.5, ThemeMM.VIEW_H * 0.44)
+	var zoom := 2.6
+	world.scale = Vector2(zoom, zoom)
+	world.position = focus - car_pos * zoom
 	var tw := create_tween()
 	tw.tween_interval(1.1)
-	tw.tween_property(player, "scale", Vector2.ONE, 1.3) \
+	tw.tween_property(world, "scale", Vector2.ONE, 1.3) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	tw.parallel().tween_property(player, "position",
-			Vector2(ThemeMM.lane_center_x(player.lane), ThemeMM.CAR_Y), 1.3) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	tw.parallel().tween_property(player, "rotation", 0.0, 1.3) \
+	tw.parallel().tween_property(world, "position", Vector2.ZERO, 1.3) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 
@@ -97,8 +102,8 @@ func _build_hud() -> void:
 		strip.position = Vector2(ThemeMM.ROAD_X + ThemeMM.LANE_W * lane, 0)
 		strip.size = Vector2(ThemeMM.LANE_W, ThemeMM.VIEW_H)
 		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(strip)
-		move_child(strip, 1)
+		world.add_child(strip)
+		world.move_child(strip, 1)
 
 	score_label = Label.new()
 	score_label.z_index = 40
@@ -239,7 +244,7 @@ func _launch_cars() -> void:
 		var car := AnswerCar.new()
 		car.setup(lane, info["label"], info["correct"], speed)
 		car.position.y -= randf() * ThemeMM.STAGGER_MAX
-		add_child(car)
+		world.add_child(car)
 		active_cars.append(car)
 	drive_timeout = fall * (ThemeMM.CAR_Y - ThemeMM.SPAWN_Y + ThemeMM.STAGGER_MAX) \
 			/ (ThemeMM.CAR_Y - ThemeMM.SPAWN_Y) + 2.0
@@ -293,6 +298,10 @@ func _resolve_with(hit_car: AnswerCar, judge_text := "") -> void:
 		_spawn_judge(player.lane, "Bonne voie !", ThemeMM.VERT)
 		sfx_perfect.play()
 		player.cheer()
+		var impact := HitFX.new()
+		impact.position = player.position
+		impact.setup(ThemeMM.VERT)
+		world.add_child(impact)
 	else:
 		miss_count += 1
 		combo = 0

@@ -1,8 +1,9 @@
 class_name RoadBackground
 extends Node2D
-## Route infinie de nuit vue du dessus : asphalte, marquages qui defilent,
-## trottoirs, lampadaires et immeubles avec fenetres allumees et enseignes neons.
-## Les immeubles lointains defilent plus lentement (parallaxe).
+## Route infinie de nuit vue du dessus : asphalte tachete, marquages uses,
+## trottoirs, lampadaires, immeubles avec fenetres, enseignes neons, taches
+## et ombres portees. Passage pieton occasionnel. Tout defile a la meme
+## vitesse (route, immeubles et lampadaires synchronises).
 
 var speed := 260.0
 
@@ -13,6 +14,8 @@ const GAP := 46.0
 const LAMP_PERIOD := 320.0
 const BLOCK_PERIOD := 240.0
 const FAR_PERIOD := 300.0
+const SPECK_PERIOD := 128.0
+const CROSS_PERIOD := 2600.0
 
 
 func _process(delta: float) -> void:
@@ -24,6 +27,8 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, ThemeMM.VIEW_W, ThemeMM.VIEW_H), ThemeMM.FOND)
 	_draw_far_buildings()
 	_draw_road()
+	_draw_road_speckles()
+	_draw_crossing()
 	_draw_sidewalks()
 	_draw_near_buildings()
 	_draw_lamps()
@@ -37,15 +42,59 @@ func _draw_road() -> void:
 	# Lignes continues des bords
 	draw_rect(Rect2(ThemeMM.ROAD_X + 6, 0, 4, ThemeMM.VIEW_H), Color(1, 1, 1, 0.35))
 	draw_rect(Rect2(ThemeMM.ROAD_X + ThemeMM.ROAD_W - 10, 0, 4, ThemeMM.VIEW_H), Color(1, 1, 1, 0.35))
-	# Lignes discontinues entre les voies
+	# Lignes discontinues entre les voies, avec usure (taches sombres)
 	var period := DASH + GAP
 	var offset := fmod(_scroll, period)
+	var base := int(_scroll / period)
 	for lane in range(1, 4):
 		var x := ThemeMM.ROAD_X + ThemeMM.LANE_W * lane - 3.0
-		var y := -period + offset
-		while y < ThemeMM.VIEW_H:
+		for k in range(-1, int(ThemeMM.VIEW_H / period) + 2):
+			var g := k - base
+			var y := k * period + offset - period
 			draw_rect(Rect2(x, y, 6, DASH), Color(1, 1, 1, 0.5))
-			y += period
+			var rng := RandomNumberGenerator.new()
+			rng.seed = (g + 100000) * 37 + lane
+			for d in range(3):
+				var dx := x + rng.randf_range(0.0, 6.0)
+				var dy := y + rng.randf_range(0.0, DASH)
+				draw_rect(Rect2(dx, dy, 2.0, 2.0), Color(0.1, 0.1, 0.14, 0.55))
+
+
+func _draw_road_speckles() -> void:
+	# Petites taches d'1-2 px sur l'asphalte, ancrees dans le defilement.
+	var offset := fmod(_scroll, SPECK_PERIOD)
+	var base := int(_scroll / SPECK_PERIOD)
+	for i in range(-1, int(ThemeMM.VIEW_H / SPECK_PERIOD) + 2):
+		var g := i - base
+		var rng := RandomNumberGenerator.new()
+		rng.seed = (g + 100000) * 73 + 5
+		var y0 := i * SPECK_PERIOD + offset - SPECK_PERIOD
+		for d in range(7):
+			var x := rng.randf_range(ThemeMM.ROAD_X + 8.0, ThemeMM.ROAD_X + ThemeMM.ROAD_W - 8.0)
+			var y := y0 + rng.randf_range(0.0, SPECK_PERIOD)
+			var col := Color(0, 0, 0, 0.18) if rng.randf() < 0.7 else Color(1, 1, 1, 0.06)
+			var s := rng.randf_range(1.0, 2.0)
+			draw_rect(Rect2(x, y, s, s), col)
+
+
+func _draw_crossing() -> void:
+	# Passage pieton occasionnel : bandes horizontales discrete et un peu
+	# irregulieres qui traversent les 4 voies en descendant avec la route.
+	var offset := fmod(_scroll, CROSS_PERIOD)
+	var base := int(_scroll / CROSS_PERIOD)
+	var y0 := offset - 220.0
+	if y0 > ThemeMM.VIEW_H or y0 + 150.0 < 0.0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (base + 100000) * 29 + 11
+	for i in range(6):
+		var sy := y0 + i * 22.0
+		var x := ThemeMM.ROAD_X + 12.0 + rng.randf_range(-7.0, 7.0)
+		var w := ThemeMM.ROAD_W - 24.0 + rng.randf_range(-10.0, 6.0)
+		draw_rect(Rect2(x, sy, w, 13.0), Color(0.82, 0.82, 0.76, 0.20))
+		for d in range(2):
+			draw_rect(Rect2(x + rng.randf_range(0.0, w), sy + rng.randf_range(0.0, 13.0), 2.0, 2.0),
+					Color(0.1, 0.1, 0.14, 0.35))
 
 
 func _draw_sidewalks() -> void:
@@ -64,9 +113,9 @@ func _draw_sidewalks() -> void:
 
 
 func _draw_far_buildings() -> void:
-	# Silhouettes sombres qui defilent lentement (parallaxe lointain)
-	var offset := fmod(_scroll * 0.35, FAR_PERIOD)
-	var base := int(_scroll * 0.35 / FAR_PERIOD)
+	# Silhouettes sombres avec legere ombre portee vers le bas a droite.
+	var offset := fmod(_scroll, FAR_PERIOD)
+	var base := int(_scroll / FAR_PERIOD)
 	for side in [0, 1]:
 		for i in range(-1, int(ThemeMM.VIEW_H / FAR_PERIOD) + 2):
 			var g := i - base
@@ -76,6 +125,7 @@ func _draw_far_buildings() -> void:
 			var y := i * FAR_PERIOD + offset - FAR_PERIOD
 			var w := ThemeMM.SIDE_W * (0.75 + rng.randf() * 0.25)
 			var x: float = (ThemeMM.SIDE_W - w) if side == 0 else ThemeMM.ROAD_X + ThemeMM.ROAD_W
+			draw_rect(Rect2(x + 4, y + 5, w, h), Color(0, 0, 0, 0.25))
 			draw_rect(Rect2(x, y, w, h), ThemeMM.BATIMENT)
 			# Antenne avec feu rouge clignotant
 			if rng.randf() < 0.4:
@@ -86,9 +136,10 @@ func _draw_far_buildings() -> void:
 
 
 func _draw_near_buildings() -> void:
-	# Immeubles au bord de la route : fenetres allumees et enseignes neons.
-	var offset := fmod(_scroll * 0.8, BLOCK_PERIOD)
-	var base := int(_scroll * 0.8 / BLOCK_PERIOD)
+	# Immeubles au bord de la route : fenetres allumees, enseignes neons,
+	# taches legères et ombre portee vers le bas a droite.
+	var offset := fmod(_scroll, BLOCK_PERIOD)
+	var base := int(_scroll / BLOCK_PERIOD)
 	for side in [0, 1]:
 		for i in range(-1, int(ThemeMM.VIEW_H / BLOCK_PERIOD) + 2):
 			var g := i - base
@@ -99,6 +150,7 @@ func _draw_near_buildings() -> void:
 			var w := rng.randf_range(ThemeMM.SIDE_W * 0.62, ThemeMM.SIDE_W - 6.0)
 			var x: float = 6.0 if side == 0 else ThemeMM.VIEW_W - 6.0 - w
 			var h := rng.randf_range(BLOCK_PERIOD * 0.62, BLOCK_PERIOD - 10.0)
+			draw_rect(Rect2(x + 5, y + 6, w, h), Color(0, 0, 0, 0.3))
 			draw_rect(Rect2(x, y, w, h), ThemeMM.BATIMENT_CLAIR)
 			draw_rect(Rect2(x, y, w, h), Color(0, 0, 0, 0.25), false, 2.0)
 			# Grille de fenetres aux dimensions propres a cet immeuble
@@ -128,10 +180,17 @@ func _draw_near_buildings() -> void:
 				draw_circle(Vector2(nx, ny), 26.0, Color(neon.r, neon.g, neon.b, 0.12))
 				draw_rect(Rect2(nx - 20, ny - 8, 40, 16), Color(neon.r, neon.g, neon.b, 0.85))
 				draw_rect(Rect2(nx - 20, ny - 8, 40, 16), Color(1, 1, 1, 0.5), false, 1.5)
+			# Taches et traces pour un aspect moins parfait
+			for d in range(8):
+				var sx := x + rng.randf_range(2.0, w - 4.0)
+				var sy := y + rng.randf_range(2.0, h - 4.0)
+				var ss := rng.randf_range(1.5, 4.0)
+				draw_rect(Rect2(sx, sy, ss, ss), Color(0, 0, 0, 0.14))
 
 
 func _draw_lamps() -> void:
-	# Lampadaires au bord de la route avec cône de lumiere.
+	# Lampadaires au bord de la route avec cône de lumiere a extremite arrondie.
+	# meme vitesse que la route et les immeubles.
 	var offset := fmod(_scroll, LAMP_PERIOD)
 	var y := -LAMP_PERIOD + offset
 	while y < ThemeMM.VIEW_H + LAMP_PERIOD:
