@@ -100,8 +100,7 @@ func _draw() -> void:
 	CarShape.body(self, ThemeMM.ROSE)
 	CarShape.lights(self)
 
-	# Bande de course et decal "5" sur le capot
-	draw_rect(Rect2(-4, -80, 8, 30), Color(1, 1, 1, 0.85))
+	# Decal "5" sur le capot
 	draw_string(_font, Vector2(-28, -50), "5", HORIZONTAL_ALIGNMENT_CENTER,
 			56, 32, Color(0, 0, 0, 0.4))
 	draw_string(_font, Vector2(-30, -52), "5", HORIZONTAL_ALIGNMENT_CENTER,
