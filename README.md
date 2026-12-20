@@ -23,8 +23,8 @@ voitures vectorielles et effets de parallaxe. Identité visuelle de la chaîne
   Difficile (2 vies, voitures rapides).
 - Victoire : la voiture file vers l'horizon en tonneaux ! Défaite : elle plonge
   dans le décor...
-- À l'entrée en course : **zoom caméra** sur la voiture (route comprise),
-  puis dézoom pour révéler toute la route et démarrer la partie.
+- À l'entrée en course : **zoom sur la voiture seule**, puis dézoom pour la
+  replacer sur sa voie et démarrer la partie.
 - Bonne réponse : **anneau d'énergie et étincelles** à l'impact.
 - Décor vivant et imparfait : taches sur l'asphalte et les marquages, passages
   piétons occasionnels, immeubles tachés avec ombre portée, lampadaires
