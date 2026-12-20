@@ -40,7 +40,7 @@ const LANE_W := ROAD_W / 4.0
 
 const CAR_Y := 1140.0
 const SPAWN_Y := -160.0
-const STAGGER_MAX := 420.0
+const STAGGER_MAX := 750.0
 
 const DIFFICULTES := {
 	"facile": {
