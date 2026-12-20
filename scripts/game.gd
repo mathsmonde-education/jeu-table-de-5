@@ -9,6 +9,8 @@ signal replay_requested(difficulty: String)
 
 enum Phase { INTRO, PREPARE, DRIVE, GAP, OVER }
 
+const INTRO_DURATION := 2.6
+
 var difficulty := "normal"
 var config: Dictionary = ThemeMM.DIFFICULTES["normal"]
 
@@ -66,6 +68,24 @@ func _ready() -> void:
 
 	_build_hud()
 	_build_audio()
+	_play_intro()
+
+
+func _play_intro() -> void:
+	# Zoom sur la voiture au centre de l'ecran, puis dezoom pour la replacer
+	# sur sa voie et demarrer la partie.
+	player.scale = Vector2(2.6, 2.6)
+	player.position = Vector2(ThemeMM.VIEW_W * 0.5, ThemeMM.VIEW_H * 0.42)
+	player.rotation = -0.08
+	var tw := create_tween()
+	tw.tween_interval(1.1)
+	tw.tween_property(player, "scale", Vector2.ONE, 1.3) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.parallel().tween_property(player, "position",
+			Vector2(ThemeMM.lane_center_x(player.lane), ThemeMM.CAR_Y), 1.3) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.parallel().tween_property(player, "rotation", 0.0, 1.3) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 
 func _build_hud() -> void:
@@ -182,7 +202,7 @@ func _process(delta: float) -> void:
 
 	match phase:
 		Phase.INTRO:
-			if phase_t >= 1.2:
+			if phase_t >= INTRO_DURATION:
 				_start_next_question()
 		Phase.PREPARE:
 			if phase_t >= config["prepare"]:
@@ -345,7 +365,7 @@ func _shake() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not playing or phase == Phase.OVER:
+	if not playing or phase == Phase.OVER or phase == Phase.INTRO:
 		return
 	var pressed := false
 	var pos := Vector2.ZERO

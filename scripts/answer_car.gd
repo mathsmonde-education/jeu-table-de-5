@@ -59,10 +59,10 @@ func _draw() -> void:
 	CarShape.lights(self)
 
 	# Numero bien visible sur le toit (ombre puis texte)
-	var font_size := 52 if label_text.length() <= 2 else 42
-	draw_string(_font, Vector2(-ThemeMM.LANE_W / 2.0 + 2.0, 40.0), label_text,
+	var font_size := 46 if label_text.length() <= 2 else 38
+	draw_string(_font, Vector2(-ThemeMM.LANE_W / 2.0 + 2.0, 32.0), label_text,
 			HORIZONTAL_ALIGNMENT_CENTER, ThemeMM.LANE_W, font_size, Color(0, 0, 0, 0.5))
-	draw_string(_font, Vector2(-ThemeMM.LANE_W / 2.0, 38.0), label_text,
+	draw_string(_font, Vector2(-ThemeMM.LANE_W / 2.0, 30.0), label_text,
 			HORIZONTAL_ALIGNMENT_CENTER, ThemeMM.LANE_W, font_size, Color(1, 1, 1, 1))
 
 	# Petite lumiere clignotante sur le capot, identique pour toutes les voitures.

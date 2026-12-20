@@ -81,19 +81,19 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# Halo neonn sous la voiture
 	var glow: Color = ThemeMM.LANE_COLORS[lane]
-	draw_set_transform(Vector2(0, 14), 0.0, Vector2(1.5, 0.62))
-	draw_circle(Vector2.ZERO, 52.0, Color(glow.r, glow.g, glow.b, 0.20))
-	draw_circle(Vector2.ZERO, 36.0, Color(glow.r, glow.g, glow.b, 0.25))
+	draw_set_transform(Vector2(0, 16), 0.0, Vector2(1.35, 0.55))
+	draw_circle(Vector2.ZERO, 62.0, Color(glow.r, glow.g, glow.b, 0.20))
+	draw_circle(Vector2.ZERO, 44.0, Color(glow.r, glow.g, glow.b, 0.25))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Trainees de lumiere pendant le derapage
 	if _drift > 0.01:
 		for sx in [-1.0, 1.0]:
 			var trail := PackedVector2Array([
-				Vector2(sx * 38.0, 60.0),
-				Vector2(sx * 44.0, 60.0),
-				Vector2(sx * 30.0, 60.0 + 120.0 * _drift),
-				Vector2(sx * 22.0, 60.0 + 120.0 * _drift),
+				Vector2(sx * 46.0, 74.0),
+				Vector2(sx * 54.0, 74.0),
+				Vector2(sx * 36.0, 74.0 + 120.0 * _drift),
+				Vector2(sx * 26.0, 74.0 + 120.0 * _drift),
 			])
 			draw_colored_polygon(trail, Color(glow.r, glow.g, glow.b, 0.35 * _drift))
 
@@ -101,17 +101,17 @@ func _draw() -> void:
 	CarShape.lights(self)
 
 	# Bande de course et decal "5" sur le capot
-	draw_rect(Rect2(-5, -70, 10, 48), Color(1, 1, 1, 0.85))
-	draw_string(_font, Vector2(-34, -34), "5", HORIZONTAL_ALIGNMENT_CENTER,
-			68, 40, Color(0, 0, 0, 0.4))
-	draw_string(_font, Vector2(-36, -36), "5", HORIZONTAL_ALIGNMENT_CENTER,
-			68, 40, Color(1, 1, 1, 0.95))
+	draw_rect(Rect2(-4, -80, 8, 30), Color(1, 1, 1, 0.85))
+	draw_string(_font, Vector2(-28, -50), "5", HORIZONTAL_ALIGNMENT_CENTER,
+			56, 32, Color(0, 0, 0, 0.4))
+	draw_string(_font, Vector2(-30, -52), "5", HORIZONTAL_ALIGNMENT_CENTER,
+			56, 32, Color(1, 1, 1, 0.95))
 
 	# Fumee de pneu pendant le derapage
 	if _drift > 0.01:
 		for sx in [-1.0, 1.0]:
 			for i in range(3):
 				var r := 8.0 + i * 5.0 + (1.0 - _drift) * 10.0
-				var pos := Vector2(sx * 42.0 + sin(_t * 20.0 + i) * 4.0,
-						58.0 + i * 12.0 * _drift)
+				var pos := Vector2(sx * 50.0 + sin(_t * 20.0 + i) * 4.0,
+						70.0 + i * 12.0 * _drift)
 				draw_circle(pos, r, Color(0.85, 0.85, 0.9, 0.20 * _drift))
